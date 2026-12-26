@@ -1,0 +1,16 @@
+
+linux-image-amd64
+systemd
+systemd-sysv
+network-manager
+sudo
+bash
+coreutils
+util-linux
+nano
+vim
+curl
+wget
+git
+grub-pc
+grub-efi-amd64
