@@ -1,11 +1,24 @@
+
 # ULTRA OS
 
-A Debian-based operating system project.
+A Debian-based operating system.
 
-## Features
-- Debian-based architecture
-- Custom system configuration
-- Automated GitHub Actions workflow
+## Version
+1.0
 
-## Build
-Go to Actions and run ULTRA OS Build.
+## Architecture
+Debian Linux
+
+## Components
+- Custom configuration
+- Build scripts
+- Automated build workflow
+
+## Project Goals
+- Lightweight system
+- Simple interface
+- System customization
+- Future ISO release
+
+## Status
+Development
