@@ -1,6 +1,9 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-set -e
+set -Eeuo pipefail
 
-echo "Configuring ULTRA OS..."
-echo "System configuration initialized."
+readonly PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+source "${PROJECT_ROOT}/config/settings.conf"
+
+printf 'Configured ULTRA OS %s (base: %s)\n' "${Version}" "${Base}"
