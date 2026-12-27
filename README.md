@@ -4,7 +4,7 @@
 A Debian-based operating system.
 
 ## Version
-1.0
+2.0
 
 ## Architecture
 Debian Linux
