@@ -15,18 +15,30 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate configuration and package list
+      - name: Build bootable Debian Live ISO
         run: |
-          bash -n scripts/build.sh
-          bash -n auto/config
-          bash auto/config
-          bash scripts/build.sh
+          docker run --rm --privileged \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            debian:bookworm \
+            bash -Eeuo pipefail -c '
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
+                ca-certificates debian-archive-keyring debootstrap dosfstools \
+                genisoimage grub-efi-amd64-bin isolinux live-build mtools \
+                squashfs-tools syslinux \
+                syslinux-common syslinux-utils xorriso
+              bash -n scripts/build.sh
+              bash -n auto/config
+              bash auto/config
+              bash scripts/build.sh
+            '
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: ultra-os-build
           path: |
-            dist/*.tar.gz
+            dist/*.iso
             dist/*.sha256
           if-no-files-found: error
