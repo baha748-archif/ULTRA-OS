@@ -7,30 +7,33 @@ A Debian-based operating system.
 1.0
 
 ## Architecture
-Debian Linux
+Debian GNU/Linux, amd64
 
 ## Components
-- Custom configuration
-- Build scripts
-- Automated build workflow
+- Debian Live bootable ISO
+- Live system with a console interface
+- Custom package list and automated build workflow
 
 ## Project Goals
 - Lightweight system
 - Simple interface
 - System customization
-- Future ISO release
+- Bootable ISO release
 
 ## Status
 Development
 
 ## Build
 
-Run the build script locally:
+Install Debian's `ca-certificates`, `debian-archive-keyring`, `live-build`,
+`debootstrap`, `genisoimage`, `squashfs-tools`, `syslinux`, `syslinux-utils`,
+`grub-efi-amd64-bin`, and `xorriso` packages, then run the build as root:
 
 ```bash
-bash scripts/build.sh
+sudo bash scripts/build.sh
 ```
 
-The build creates `dist/ultra-os-1.0.tar.gz` and
-`dist/ultra-os-1.0.tar.gz.sha256`. The archive contains the project
-configuration, package list, manifest, and README.
+The build creates `dist/ultra-os-1.0-amd64.iso` and its SHA-256 checksum.
+The ISO is a hybrid bootable Debian Live image for amd64 systems (Legacy BIOS,
+UEFI with Secure Boot disabled, and USB boot); it currently provides a console
+interface and does not install itself to disk.

@@ -1,5 +1,7 @@
 
 linux-image-amd64
+live-boot
+live-config
 systemd
 systemd-sysv
 network-manager
@@ -12,5 +14,3 @@ vim
 curl
 wget
 git
-grub-pc
-grub-efi-amd64
