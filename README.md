@@ -18,7 +18,6 @@ Debian Linux
 - Lightweight system
 - Simple interface
 - System customization
-- Future ISO release
 
 ## Status
 Development
