@@ -31,6 +31,7 @@ reviewable package list.
 
 | | Current image |
 | --- | --- |
+| Project version | 2.0 (pre-release in development) |
 | Base | Debian 12 (Bookworm) |
 | Architecture | 64-bit PC (`amd64`) |
 | Boot | Legacy BIOS and UEFI; Secure Boot must be disabled |
@@ -49,7 +50,7 @@ published version and direct download links.
 Always verify the ISO before writing it to a USB drive:
 
 ```bash
-sha256sum --check ultra-os-1.0.0-alpha.1-amd64.iso.sha256
+sha256sum --check ultra-os-2.0.0-alpha.1-amd64.iso.sha256
 ```
 
 The checksum file and ISO must be in the same directory. The filename above is
@@ -97,9 +98,18 @@ exactly what it can and cannot do. There is no desktop, disk installer,
 Secure-Boot signature, or published license yet. Until a license is added,
 please do not assume the ULTRA OS project code can be reused or redistributed.
 
-Found a problem or have a focused idea? Please
-[open an issue](https://github.com/baha748-archif/ULTRA-OS/issues/new/choose).
-Before contributing code, read [CONTRIBUTING.md](CONTRIBUTING.md).
+## Project goals
+
+- Keep the live image lightweight.
+- Make the first boot straightforward and well documented.
+- Keep system configuration and included packages transparent.
+
+## Contribution
+
+To contribute and collaborate, contact
+[abc6491862@gmail.com](mailto:abc6491862@gmail.com), open an
+[issue](https://github.com/baha748-archif/ULTRA-OS/issues/new/choose), or read
+the [contribution guide](CONTRIBUTING.md).
 
 ## Acknowledgements
 

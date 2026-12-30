@@ -12,7 +12,7 @@ body:
     attributes:
       label: ISO version
       description: The release tag or ISO filename.
-      placeholder: v1.0.0-alpha.1
+      placeholder: v2.0.0-alpha.1
     validations:
       required: true
   - type: dropdown
