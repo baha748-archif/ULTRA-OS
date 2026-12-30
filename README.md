@@ -36,4 +36,5 @@ configuration, package list, manifest, and README.
 
 ## Contribution
 
-Contribute and grow with us—please submit a request for programming work with us.
+To contribute and collaborate with us, please send a request to abc6491862@gmail.com
+
