@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://baha748-archif.github.io/ULTRA-OS/sitemap.xml

@@ -3,9 +3,26 @@ name: ULTRA OS Build
 on:
   push:
     branches:
-      - "**"
+      - main
+    paths:
+      - "auto/**"
+      - "config/**"
+      - "scripts/**"
+      - ".github/workflows/build.yml"
+    tags:
+      - "v*"
   pull_request:
+    branches:
+      - main
+    paths:
+      - "auto/**"
+      - "config/**"
+      - "scripts/**"
+      - ".github/workflows/build.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -18,6 +35,8 @@ jobs:
       - name: Build bootable Debian Live ISO
         run: |
           docker run --rm --privileged \
+            --env GITHUB_REF_TYPE \
+            --env GITHUB_REF_NAME \
             --volume "$GITHUB_WORKSPACE:/workspace" \
             --workdir /workspace \
             debian:bookworm \
@@ -42,3 +61,34 @@ jobs:
             dist/*.iso
             dist/*.sha256
           if-no-files-found: error
+          retention-days: 14
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+
+    steps:
+      - name: Download ISO artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ultra-os-build
+          path: dist
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          release_args=(
+            --title "ULTRA OS ${RELEASE_TAG}"
+            --notes "Debian 12 Live preview for amd64 PCs. Includes Legacy BIOS and UEFI boot entries; Secure Boot must be disabled. This is a console-only live system and does not install to disk. Verify the ISO with the accompanying SHA-256 file before writing it to USB."
+            --verify-tag
+          )
+          if [[ "${RELEASE_TAG}" == *-* ]]; then
+            release_args+=(--prerelease)
+          fi
+          gh release create "${RELEASE_TAG}" dist/*.iso dist/*.sha256 "${release_args[@]}"

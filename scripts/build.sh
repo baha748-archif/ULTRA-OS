@@ -34,6 +34,10 @@ if [[ -z "${Version:-}" ]]; then
     fail "Version is not configured"
 fi
 
+if [[ "${GITHUB_REF_TYPE:-}" == "tag" && "${GITHUB_REF_NAME:-}" != "v${Version}" ]]; then
+    fail "Release tag ${GITHUB_REF_NAME:-unset} does not match configured version v${Version}"
+fi
+
 if [[ -z "${Distribution:-}" || -z "${Architecture:-}" ]]; then
     fail "Distribution and architecture must be configured"
 fi
