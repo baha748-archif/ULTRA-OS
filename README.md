@@ -33,6 +33,7 @@ bash scripts/build.sh
 The build creates `dist/ultra-os-1.0.tar.gz` and
 `dist/ultra-os-1.0.tar.gz.sha256`. The archive contains the project
 configuration, package list, manifest, and README.
-##Contribution
+
+## Contribution
 
 Contribute and grow with us—please submit a request for programming work with us.
