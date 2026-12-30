@@ -6,7 +6,6 @@ readonly PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly DIST_DIR="${DIST_DIR:-${PROJECT_ROOT}/dist}"
 readonly SETTINGS_FILE="${PROJECT_ROOT}/config/settings.conf"
 readonly PACKAGES_FILE="${PROJECT_ROOT}/config/packages.list"
-readonly OUTPUT_NAME="${OUTPUT_NAME:-ultra-os-1.0.tar.gz}"
 
 log() {
     printf '[ULTRA OS] %s\n' "$*"
@@ -35,28 +34,89 @@ if [[ -z "${Version:-}" ]]; then
     fail "Version is not configured"
 fi
 
-mkdir -p "${DIST_DIR}"
-tmp_dir="$(mktemp -d)"
-trap 'rm -rf "${tmp_dir}"' EXIT
+if [[ "${GITHUB_REF_TYPE:-}" == "tag" && "${GITHUB_REF_NAME:-}" != "v${Version}" ]]; then
+    fail "Release tag ${GITHUB_REF_NAME:-unset} does not match configured version v${Version}"
+fi
 
-package_dir="${tmp_dir}/ultra-os"
-mkdir -p "${package_dir}/config"
+if [[ -z "${Distribution:-}" || -z "${Architecture:-}" ]]; then
+    fail "Distribution and architecture must be configured"
+fi
 
-cp "${SETTINGS_FILE}" "${PACKAGES_FILE}" "${package_dir}/config/"
-cp "${PROJECT_ROOT}/README.md" "${package_dir}/README.md"
+if [[ "${ImageType:-}" != "iso-hybrid" ]]; then
+    fail "Unsupported image type: ${ImageType:-unset}"
+fi
+
+if [[ "${EUID}" -ne 0 ]]; then
+    fail "Live-build requires root; rerun with sudo"
+fi
+
+if ! command -v lb >/dev/null 2>&1; then
+    fail "live-build is not installed; install live-build and the ISO boot tools"
+fi
+
+if ! command -v sha256sum >/dev/null 2>&1; then
+    fail "sha256sum is required"
+fi
+
+if ! command -v xorriso >/dev/null 2>&1; then
+    fail "xorriso is required to verify the bootable ISO"
+fi
 
 packages="$(sed '/^[[:space:]]*#/d; /^[[:space:]]*$/d' "${PACKAGES_FILE}")"
 if [[ -z "${packages}" ]]; then
     fail "Package list is empty"
 fi
 
-printf 'ULTRA OS %s\nBase: %s\nPackages:\n%s\n' \
-    "${Version}" "${Base}" "${packages}" > "${package_dir}/MANIFEST.txt"
+mkdir -p "${DIST_DIR}"
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "${tmp_dir}"' EXIT
 
-output="${DIST_DIR}/${OUTPUT_NAME}"
-tar -C "${tmp_dir}" -czf "${output}" ultra-os
+mkdir -p "${tmp_dir}/config/package-lists"
+printf '%s\n' "${packages}" > "${tmp_dir}/config/package-lists/ultra-os.list.chroot"
 
-sha256sum "${output}" > "${output}.sha256"
+log "Building Debian ${Distribution} ${Architecture} live ISO"
+(
+    cd "${tmp_dir}"
+    lb config \
+        --mode debian \
+        --distribution "${Distribution}" \
+        --architectures "${Architecture}" \
+        --binary-images "${ImageType}" \
+        --bootloaders "syslinux grub-efi" \
+        --firmware-chroot false \
+        --mirror-bootstrap "http://deb.debian.org/debian" \
+        --mirror-chroot "http://deb.debian.org/debian" \
+        --mirror-chroot-security "http://security.debian.org/debian-security" \
+        --mirror-binary "http://deb.debian.org/debian" \
+        --mirror-binary-security "http://security.debian.org/debian-security" \
+        --bootappend-live "boot=live components"
+    lb build
+)
 
-log "Built ${output}"
+mapfile -t images < <(find "${tmp_dir}" -maxdepth 1 -type f -name '*.iso' -print)
+if [[ "${#images[@]}" -ne 1 ]]; then
+    fail "Expected one ISO image, found ${#images[@]}"
+fi
+
+output="${DIST_DIR}/ultra-os-${Version}-${Architecture}.iso"
+cp "${images[0]}" "${output}"
+if ! boot_info="$(xorriso -indev "${output}" -report_el_torito plain 2>&1)"; then
+    fail "Could not inspect the generated ISO boot catalog"
+fi
+if ! grep -q 'El Torito boot img' <<< "${boot_info}"; then
+    fail "Generated ISO has no El Torito boot image"
+fi
+if ! grep -E 'El Torito boot img.*BIOS' <<< "${boot_info}" >/dev/null; then
+    fail "Generated ISO has no BIOS boot image"
+fi
+if ! grep -E 'El Torito boot img.*UEFI' <<< "${boot_info}" >/dev/null; then
+    fail "Generated ISO has no UEFI boot image"
+fi
+
+(
+    cd "${DIST_DIR}"
+    sha256sum "$(basename "${output}")"
+) > "${output}.sha256"
+
+log "Built bootable image ${output}"
 log "SHA-256: $(cut -d' ' -f1 "${output}.sha256")"

@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest a focused improvement to ULTRA OS.
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep in mind that ULTRA OS is currently a minimal, text-only Debian Live preview.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What user problem should this solve?
+      placeholder: Describe the situation you encountered.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to see?
+      placeholder: Describe a focused solution.
+    validations:
+      required: true
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Any tradeoffs or alternatives?

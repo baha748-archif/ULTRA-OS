@@ -1,0 +1,49 @@
+name: Bug report
+description: Report a problem with building or booting ULTRA OS.
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ULTRA OS is an early preview. Do not include passwords, private keys, or other sensitive information.
+  - type: input
+    id: release
+    attributes:
+      label: ISO version
+      description: The release tag or ISO filename.
+      placeholder: v2.0.0-alpha.1
+    validations:
+      required: true
+  - type: dropdown
+    id: architecture
+    attributes:
+      label: PC architecture
+      options:
+        - amd64 (64-bit PC)
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: firmware
+    attributes:
+      label: Boot mode
+      options:
+        - UEFI (Secure Boot disabled)
+        - Legacy BIOS
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened?
+      description: Include steps to reproduce and the exact error message.
+      placeholder: Steps, expected result, and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Extra context
+      description: Relevant hardware or logs. Remove personal or sensitive data first.

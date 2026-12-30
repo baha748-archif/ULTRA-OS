@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Read the getting-started guide
+    url: https://baha748-archif.github.io/ULTRA-OS/
+    about: Check the current image requirements and limitations before reporting a problem.
